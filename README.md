@@ -19,20 +19,19 @@ node "$MAITIAN_HOME/src/hub.mjs" run "$PROJECT" --only channels
 
 `PROJECT` 是单条已审核且通过校验的工程目录。执行前须核对目标账号、无定时、麦田的 `manual` 包含 `channels`，并确认未发布交接路径。完整前置检查、批量顺序、去重和异常处理见 [麦田 direct 批量上传说明](docs/maitian-batch-upload.md)。麦田「待你发布」不等于已保存草稿，正式发布由用户点击。
 
-## 安装与使用
+## 下载后先跑通（macOS）
 
-将此项目作为独立工作区使用。需要 macOS（验收版使用系统 Georgia 和 STHeiti 字体）、Python 3.11+、Pillow、带 libx264/AAC 的 FFmpeg 与 FFprobe；截图阶段还需用户授权的 Chrome Existing Session；麦田阶段另需本地麦田 0.4.0 和 Node.js 22.5+。现有工作区可以仅复制所需文件，保留自己的配置。
+从 GitHub 选择 **Code → Download ZIP** 并解压（或克隆仓库）；在终端进入含此 README 的目录。需 Python 3.11+、带 libx264/AAC 的 FFmpeg、FFprobe 及 macOS 系统字体；安装 Pillow 时可能联网。已有 Homebrew 的机器可用 `brew install python ffmpeg` 补齐依赖。
 
 ```sh
-python3 -m venv .venv
-source .venv/bin/activate
-python3 -m pip install Pillow
-mkdir -p raw processed logs output
-python3 scripts/motion_library.py
-python3 scripts/video_production.py --version
+bash scripts/setup-demo.sh
 ```
 
-将审核过的处理版截图放到工作区的 `processed/`，例如执行 `python3 scripts/video_production.py --screenshots processed/reviewed-compliance.png`。每批最多 5 张，生成成片、预览和 QA；主题与真实字符数可用清单指定。背景及纯音乐由原有本地脚本重建；可选日食背景：`python3 scripts/eclipse_loop.py assets/backgrounds/eclipse-procedural-v1.mp4`。不使用真实帖作为测试夹具。
+该命令建立独立虚拟环境、生成本地背景和配乐、输出两条带 QA 的 MP4（`output/local-demo/`）；不要求任何平台登录或 API Key。
+
+**真帖怎么抓？** 见 [X 注册、免费额度、Chrome 自助登录和截图排障](docs/x-setup.md)。已有帖子链接不用开通 API；用户自己登录 X 和批准 Chrome 连接。如果自动截图不可用，可以交付手动截取的真实原图，不影响视频模块。麦田另行安装，Node.js 22.5+，视频号由用户本人登录。
+
+将审核过的处理版截图放到工作区的 `processed/`，例如执行 `.venv/bin/python scripts/video_production.py --screenshots processed/reviewed-compliance.png`。每批最多 5 张，生成成片、预览和 QA；主题与真实字符数可用清单指定。背景及纯音乐由原有本地脚本重建；可选日食背景：`.venv/bin/python scripts/eclipse_loop.py assets/backgrounds/eclipse-procedural-v1.mp4`。不使用真实帖作为测试夹具。
 
 - [批次编排及交接](docs/workflow.md)：24 小时 UTC 窗口、优先回复与引用、去重、异常和人工审核状态。
 - [采集 Skill](skills/content-collector/SKILL.md)：API 为可选的当次授权步骤，需通过 Gateway 保护密钥和限定出站。未授权时用人工提供的已核验资料，不绕过风控。旧卡片入口不属于 V1.0 生产流程。

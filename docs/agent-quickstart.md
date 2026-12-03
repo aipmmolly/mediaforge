@@ -12,7 +12,7 @@
 
 ## 1. 准备环境
 
-在仓库根目录运行。当前渲染器使用 macOS 的 Georgia 和 STHeiti 系统字体；不要宣称 Windows/Linux 开箱即用。X 抓图需要已获许可的 OpenClaw Browser；其他 Agent 能运行离线脚本，但必须有等价且获授权的浏览器能力才能抓图。麦田只在步骤 5 需要。
+在含 README 的仓库根目录运行 `bash scripts/setup-demo.sh`，即可完成步骤 1–2 的环境准备与首轮渲染。下面是分步命令，供逐项诊断。当前渲染器使用 macOS 的 Georgia 和 STHeiti 系统字体；不要宣称 Windows/Linux 开箱即用。X 抓图需要已获许可的 OpenClaw Browser；其他 Agent 能运行离线脚本，但必须有等价且获授权的浏览器能力才能抓图。麦田只在步骤 5 需要。
 
 ```sh
 python3 --version                 # 3.11+
@@ -42,12 +42,12 @@ mkdir -p raw processed logs output
 
 - 取得用户明确指令后建立唯一的 `logs/<批次>/`，记录 UTC 24 小时半开窗口、来源及授权。先读 [采集 Skill](../skills/content-collector/SKILL.md) 和其 Prompt；按原帖 ID、截图哈希与历史成片查重。
 - **无需 API 的路径：**使用用户提供的真实 X 详情链接、逐字原文、带时区的发布时间及父帖/引用上下文。用已授权的原生页面复核，按候选与入选记录写入该批次目录。不调用旧的本地资料卡入口。
-- **可选的 API 路径：**用户在受保护输入中存入 `TWITTERAPI_IO_API_KEY`，只允许发往 `api.twitterapi.io`；Agent 用启用了受保护 HTTPS 出站的 Gateway 工具执行，不能把 Key 写进命令、文件或日志。按采集 Skill 的顺序在同一批次目录执行 `twitterapi-fetch` → 按需 `twitterapi-context --ids …` → `twitterapi-balance-after` → `twitterapi-export`。一页最多 20 条，最多补查 3 个父帖，最多 4 次请求；没有安全出站就停用此路径。把实际余额差与估算成本分别记账。
+- **可选的 API 路径：**先按 [自助接入说明](x-setup.md) 注册、核对免费额度并安全录入 Key。用户在受保护输入中存入 `TWITTERAPI_IO_API_KEY`，只允许发往 `api.twitterapi.io`；Agent 用启用了受保护 HTTPS 出站的 Gateway 工具执行，不能把 Key 写进命令、文件或日志。按采集 Skill 的顺序在同一批次目录执行 `twitterapi-fetch` → 按需 `twitterapi-context --ids …` → `twitterapi-balance-after` → `twitterapi-export`。一页最多 20 条，最多补查 3 个父帖，最多 4 次请求；没有安全出站就停用此路径。把实际余额差与估算成本分别记账。
 - 回复、引用须有独立观点和可核验的必要上下文，优先选择；其次原创。写 `selected.json`，每项记录字符串 ID、原帖 URL、作者、原文、发布时间、类型、必要上下文、入选理由；其他候选记跳过原因。最多 5 条，不按 API 摘要冒充帖文。
 
 ## 4. 截图、处理、渲染
 
-1. 按 [截图 Skill](../skills/post-screenshot/SKILL.md)，用获授权的 Chrome Existing Session 打开准确的帖子 URL，只定位该帖。用户只在 Chrome 发起调试连接授权时需要确认；不要读取无关标签。核对作者、可见正文、真实蓝标（若有）、配图以及必要上下文。原生页面不可用时停止该条，不用仿制图。
+1. 先读 [Chrome 自助登录与截图说明](x-setup.md)，由用户本人登录并同意连接。按 [截图 Skill](../skills/post-screenshot/SKILL.md)，用获授权的 Chrome Existing Session 打开准确的帖子 URL，只定位该帖。用户只在 Chrome 发起调试连接授权时需要确认；不要读取无关标签。核对作者、可见正文、真实蓝标（若有）、配图以及必要上下文。原生页面不可用时停止该条，不用仿制图；如果用户可以正常查看该帖，可按自助说明交原生截图。
 2. 保存 `raw/post-screenshot/<原帖ID>/original_screenshot.png`（内部存证）、`compliance_screenshot.png`（审核处理版）、`source.json`。记录 `post_id`（字符串）、`url`、`native_body`（逐字可见正文）、`is_reply`、`is_quote`、`compliance_sha256`，另留采集时间、原图哈希和处理说明。按 Skill 模糊并目检；不确定的拼接或素材权利不要交付。
 3. 运行下例，替换实际目录名。可以一次传 1–5 个文件；正式批次按 [视频 Skill](../skills/video-production/SKILL.md) 用清单明确主题 `style` 和经核验的 `reading_chars`，不被示例值限制。
 
