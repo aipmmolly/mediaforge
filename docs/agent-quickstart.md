@@ -40,7 +40,7 @@ mkdir -p raw processed logs output
 
 ## 3. 启动真实批次：收集、核验、选择
 
-- 取得用户明确指令后建立唯一的 `logs/<批次>/`，记录 UTC 24 小时半开窗口、来源及授权。先读 [采集 Skill](../skills/content-collector/SKILL.md) 和其 Prompt；按原帖 ID、截图哈希与历史成片查重。
+- 取得用户明确指令后先读 [批次调度 Skill](../skills/mediaforge-pipeline/SKILL.md)，运行 `python3 scripts/mediaforge_pipeline.py begin`，使用账本给出的 24 小时半开窗口和 `logs/mediaforge-pipeline/<批次>/`。已有未完成的批次会返回原窗口和进度。来源、授权和阶段证据放在批次目录。先读 [采集 Skill](../skills/content-collector/SKILL.md) 和其 Prompt；按原帖 ID、截图哈希与历史成片查重。
 - **无需 API 的路径：**使用用户提供的真实 X 详情链接、逐字原文、带时区的发布时间及父帖/引用上下文。用已授权的原生页面复核，按候选与入选记录写入该批次目录。不调用旧的本地资料卡入口。
 - **可选的 API 路径：**先按 [自助接入说明](x-setup.md) 注册、核对免费额度并安全录入 Key。用户在受保护输入中存入 `TWITTERAPI_IO_API_KEY`，只允许发往 `api.twitterapi.io`；Agent 用启用了受保护 HTTPS 出站的 Gateway 工具执行，不能把 Key 写进命令、文件或日志。按采集 Skill 的顺序在同一批次目录执行 `twitterapi-fetch` → 按需 `twitterapi-context --ids …` → `twitterapi-balance-after` → `twitterapi-export`。一页最多 20 条，最多补查 3 个父帖，最多 4 次请求；没有安全出站就停用此路径。把实际余额差与估算成本分别记账。
 - 回复、引用须有独立观点和可核验的必要上下文，优先选择；其次原创。写 `selected.json`，每项记录字符串 ID、原帖 URL、作者、原文、发布时间、类型、必要上下文、入选理由；其他候选记跳过原因。最多 5 条，不按 API 摘要冒充帖文。

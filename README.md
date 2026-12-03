@@ -9,6 +9,10 @@
 
 示例使用虚构测试素材，不含真实帖子。
 
+## 批次调度与续跑
+
+明确收到真实批次指令后，Agent 先阅读 [批次调度 Skill](skills/mediaforge-pipeline/SKILL.md)，再运行 `python3 scripts/mediaforge_pipeline.py begin`。命令只建立或恢复本地账本，锁定 24 小时窗口和每批上限。它检查阶段证据、文件哈希和草稿回执；浏览器操作仍由 Agent 按授权执行。上传结果不明时保留进度，先核实草稿再继续。
+
 ## 批量上传（可选，需要授权）
 
 麦田提供原生上传命令。视频号在已验证的 direct 环境下，先将每批最多 5 条生成并校验为独立的 `publish.json` 工程；再逐条调用：
@@ -31,7 +35,7 @@ bash scripts/setup-demo.sh
 
 **真帖怎么抓？** 见 [X 注册、免费额度、Chrome 自助登录和截图排障](docs/x-setup.md)。已有帖子链接不用开通 API；用户自己登录 X 和批准 Chrome 连接。如果自动截图不可用，可以交付手动截取的真实原图，不影响视频模块。麦田另行安装，Node.js 22.5+，视频号由用户本人登录。
 
-将审核过的处理版截图放到工作区的 `processed/`，例如执行 `.venv/bin/python scripts/video_production.py --screenshots processed/reviewed-compliance.png`。每批最多 5 张，生成成片、预览和 QA；主题与真实字符数可用清单指定。背景及纯音乐由原有本地脚本重建；可选日食背景：`.venv/bin/python scripts/eclipse_loop.py assets/backgrounds/eclipse-procedural-v1.mp4`。不使用真实帖作为测试夹具。
+将审核过的处理版截图放到工作区的 `processed/`，例如执行 `.venv/bin/python scripts/video_production.py --screenshots processed/reviewed-compliance.png`。每批最多 5 张，生成成片、预览和 QA；主题与真实字符数可用清单指定。背景及纯音乐由原有本地脚本重建；可选日食背景：`.venv/bin/python scripts/eclipse_loop.py assets/backgrounds/eclipse-procedural-v1.mp4`。独立的跳台示意动画可用 `.venv/bin/python scripts/jump_loop.py output/jump-loop.mp4` 生成，默认渲染流程不会使用它。不使用真实帖作为测试夹具。
 
 - [批次编排及交接](docs/workflow.md)：24 小时 UTC 窗口、优先回复与引用、去重、异常和人工审核状态。
 - [采集 Skill](skills/content-collector/SKILL.md)：API 为可选的当次授权步骤，需通过 Gateway 保护密钥和限定出站。未授权时用人工提供的已核验资料，不绕过风控。旧卡片入口不属于 V1.0 生产流程。

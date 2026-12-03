@@ -162,8 +162,21 @@ def video_evidence(folder):
         raise ValueError("处理版截图哈希不符")
     pid = src["post_id"]
     url = f"https://x.com/AIPMAndy/status/{pid}"
-    if not isinstance(pid, str) or not re.fullmatch(r"[0-9]{5,30}", pid) or src["url"] != url or shot.parent.name != pid:
-        raise ValueError("原帖 ID、作者或存证目录不一致")
+    if not isinstance(pid, str) or not re.fullmatch(r"[0-9]{5,30}", pid) or src["url"] != url:
+        raise ValueError("原帖 ID 或作者不一致")
+    canonical = ROOT / "raw/post-screenshot" / pid
+    revision = shot.parent.parent == canonical / "revisions" and re.fullmatch(r"[a-z0-9-]{1,48}", shot.parent.name)
+    if shot.parent != canonical and not revision:
+        raise ValueError("原帖 ID 或存证目录不一致")
+    if revision:
+        original_hash = src.get("original_sha256")
+        if (not original_hash or sha(local(shot.with_name("original_screenshot.png"))) != original_hash
+                or sha(local(canonical / "original_screenshot.png")) != original_hash):
+            raise ValueError("修订版原始存证与历史原图不一致")
+        parent_hash = src.get("parent_original_sha256")
+        if parent_hash and (sha(local(shot.with_name("parent_original.png"))) != parent_hash
+                            or sha(local(canonical / "parent_original.png")) != parent_hash):
+            raise ValueError("修订版父帖存证与历史原图不一致")
     return video, qa, src, pid, url
 
 
