@@ -1,0 +1,4 @@
+[
+  {"id":"static","screenshot":"examples/demo/static-input.png","style":"cinematic","reading_chars":90},
+  {"id":"scroll","screenshot":"examples/demo/scroll-input.png","style":"tech","reading_chars":176}
+]

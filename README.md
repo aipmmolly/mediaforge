@@ -2,6 +2,13 @@
 
 面向 OpenClaw 的本地内容生产工作流：授权采集 → X 原生截图与审核处理 → 竖屏视频 → 麦田本地备稿 → 人工审核。不是定时发布器，也不包含自动上传命令。
 
+## 给别人的复用入口
+
+1. [Agent 一步步操作说明](docs/agent-quickstart.md)：复制第 0 步给你的 Agent，先离线复跑，再按授权走采集、截图、制作和备稿。
+2. [成品展示：静态与长图滚动](examples/demo/README.md)：预览效果、下载两条 MP4，也可用同一批次清单自行重渲染。
+
+仓库为私有，分享前先给对方访问权限。示例使用虚构测试素材，不含真实帖子。
+
 ## 安装与使用
 
 将此项目作为独立工作区使用。需要 macOS（验收版使用系统 Georgia 和 STHeiti 字体）、Python 3.11+、Pillow、带 libx264/AAC 的 FFmpeg 与 FFprobe；截图阶段还需用户授权的 Chrome Existing Session；麦田阶段另需本地麦田 0.4.0 和 Node.js 22.5+。现有工作区可以仅复制所需文件，保留自己的配置。
@@ -23,4 +30,4 @@ python3 scripts/video_production.py --version
 - [视频 Skill](skills/video-production/SKILL.md)：保持 V1.0 全屏动背景、双金边、静态或内部滚动、配乐与质检。
 - [备稿 Skill](skills/maitian-publish/SKILL.md)：将 `MAITIAN_HOME` 指向已有麦田源码目录（默认 `~/maitian`）。先生成离线工程，必要时只读 direct 预检；人工审核及正式发布独立进行。
 
-不包含 API Key、Cookie、实际原文、截图、视频成片、素材原片、业务日志、麦田配置或草稿。第三方平台授权及版权须由操作者独立核对。
+不包含 API Key、Cookie、实际原文、真实截图、业务成片、客户素材、业务日志、麦田配置或草稿。第三方平台授权及版权须由操作者独立核对。
