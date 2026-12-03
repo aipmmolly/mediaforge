@@ -4,7 +4,7 @@
 
 ## 第 0 步：复制给 Agent
 
-把以下整段发给能读取文件和执行本地命令的 Agent。仓库是私有的，先由仓库所有者授予使用者访问权限；Agent 没有 GitHub 访问时，把下载并解压后的整个仓库交给它，不要只给一个 Agent 无法打开的链接。
+把以下整段发给能读取文件和执行本地命令的 Agent。如果 Agent 无法访问 GitHub，把下载并解压后的整个仓库交给它，不要只给一个 Agent 无法打开的链接。
 
 > 请在独立的本地目录复用 MediaForge V1.0。仓库： https://github.com/aipmmolly/mediaforge 。若我已提供仓库目录，直接使用，不重复克隆。先阅读仓库内的 `AGENTS.md`、`docs/agent-quickstart.md` 和相关 `skills/*/SKILL.md`。实际执行步骤 1–2 的离线演练，交付静态和滚动两条新生成的 MP4、预览和 QA，并复跑确认去重。默认不访问 X、不调用 API、不登录麦田、不上传。只有我明确授权一批真实任务时，才按步骤 3–6 继续；单批最多 5 条，回复及引用优先，不够不凑数。只在权限、登录或素材确实缺失时向我索取最少必要输入；不绕过限制、不重绘、不重试不明操作、不定时、不发布。最后汇报成片、备稿目录、成本、耗时、缺失项，停在人工审核。先执行，再汇报，不要只给方案。
 
@@ -71,7 +71,7 @@ export MAITIAN_HOME='/实际路径/maitian'
   --archive 'logs/<批次>/targets.json' --platform channels
 ```
 
-`output/maitian-prep/` 下应有通过校验的本地发布工程（成片、发布素材及 `publish.json`）；在批次目录检查 `batch-receipt.json`。本地通过不等于平台草稿。若用户授权做视频号登录预检，可另用 `--workbench-check 'output/maitian-prep/<单条视频号工程>'` 核对 direct；这个命令不上传。不要调用 `hub plan/run/submit/daemon`。仓库不提供无授权的线上上传或发布命令。需要线上草稿时必须取得当次授权，逐平台核对目标账号、查重及真正的未发布草稿路径；不明确则由用户手动操作。
+`output/maitian-prep/` 下应有通过校验的本地发布工程（成片、发布素材及 `publish.json`）；在批次目录检查 `batch-receipt.json`。本地通过不等于平台草稿。若用户授权做视频号登录预检，可另用 `--workbench-check 'output/maitian-prep/<单条视频号工程>'` 核对 direct；这个命令不上传。本步骤不调用任何上传或发布命令。**只有用户另行授权真实上传**，且账号、去重和未发布交接路径均经核验后，才按 [麦田 direct 批量上传说明](maitian-batch-upload.md) 使用麦田原生命令；条件不明则保留人工操作。
 
 ## 6. 交付并停在人工审核
 
