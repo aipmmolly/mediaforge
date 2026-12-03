@@ -1,5 +1,7 @@
 ### MediaForge V1.0 批次调度与回执
 
+新版本请先读 [生产与上传调度 Skill](../skills/mediaforge-pipeline/SKILL.md)。制作只入素材池与待办；明确授权「全部上传」才处理队列，每批最多 5 条，用户确认当前批后继续。新入口为 `scripts/mediaforge_queue.py` 和 `scripts/maitian_channels_upload.py`，只填充及核对官方发表页，不自动保存草稿或发表。旧流程和草稿回执仅供历史兼容，不执行下文旧的 `hub run` 或 `mediaforge_pipeline.py begin`。
+
 [批次调度 Skill](../skills/mediaforge-pipeline/SKILL.md) 使用 `scripts/mediaforge_pipeline.py` 维护本地账本。`begin` 建立或恢复未关闭的批次，`status` 查看进度，`advance` 按证据推进。`upload_effect_unknown` 在执行获授权的上传前落盘。只有从草稿箱回读并核验后，才记录 `draft_verified`。见 [账本状态与回执格式](../skills/mediaforge-pipeline/state.md)。
 
 - **初始化 `collecting`：**只在收到明确批次指令后开始。固定北京时间对应的 UTC 半开 24 小时窗，在 `logs/mediaforge-pipeline/<batch>/` 保存窗口、来源、授权预算及各阶段起止时间。调用 `content-collector` 和 `scripts/content_collector.py`，同一批次逐条运行限额命令（导出也占采集锁），保留 `targets.json`、`usage.json`、`candidates.json` 和 `ineligible.json`。回复、引用优先，但须有独立观点及上下文；最多 5 条，不为凑数翻页。预筛检查原帖全文（X Article 不能按 API 引言算）及固定阅读参数下的 120 秒上限。

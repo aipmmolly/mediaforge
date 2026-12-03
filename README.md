@@ -1,5 +1,7 @@
 # MediaForge V1.0
 
+新版本请先读 [生产与上传调度 Skill](skills/mediaforge-pipeline/SKILL.md)。制作只入素材池与待办；明确授权「全部上传」才处理队列，每批最多 5 条，用户确认当前批后继续。新入口为 `scripts/mediaforge_queue.py` 和 `scripts/maitian_channels_upload.py`，只填充及核对官方发表页，不自动保存草稿或发表。旧流程和草稿回执仅供历史兼容，不执行下文旧的 `hub run` 或 `mediaforge_pipeline.py begin`。
+
 面向 OpenClaw 的本地内容生产工作流：授权采集 → X 原生截图与审核处理 → 竖屏视频 → 麦田备稿 → 按授权批量上传与填写 → 人工审核发布。默认仅本地备稿；实际上传复用本机麦田的 direct 命令，不自动提交或定时。
 
 ## 给别人的复用入口

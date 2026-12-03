@@ -1,35 +1,20 @@
-# 麦田 direct：批量上传并填写，人工发布
+# 麦田 direct 上传队列
 
-MediaForge 负责生成并校验发布工程；**实际上传命令由本机麦田提供**。在已验收、获授权的目标账号上，可以把一批最多 5 个工程逐条交给麦田，自动上传视频并填写文案。默认演练和默认备稿都不上线；以下是真实上传流程，不是预检。
+先读 [调度 Skill](../skills/mediaforge-pipeline/SKILL.md) 和 [队列命令](../skills/mediaforge-pipeline/queue.md)。明确授权后才进入上传，每批最多五条；上一批完成回读且用户确认、满足间隔后继续。
 
-## 1. 准备并核对
-
-- 先完成 [Agent 操作说明](agent-quickstart.md) 的离线备稿。只使用已人工审核且 `local_ready` 的工程，核对成片与原文，保留 `batch-receipt.json`。
-- 确认当次上传授权、麦田专用 Chrome 的登录账号、目标平台与已验证的未发布交接路径。首次在自己的环境只验证一条，再开放批量。
-- 以下命令对应已核对源码的麦田 0.4.0。检查生效配置：驱动为 `direct`，`manual` 包含 `channels`，且 `disabled` 不含 `channels`。核对工程的 `publish.json` **只含 `channels`，不含定时字段**。不要更改设置来绕过异常。麦田原生 `run` 会写本地状态；如配置了飞书 webhook，还会发送通知，需先确认这类通知也获授权。
-- 逐条按平台、账号和视频 SHA-256 核对旧回执、草稿和已发作品。麦田自己的工程防重不能替代这项核对。
-
-## 2. 预检，再调用原生命令
-
-在 MediaForge 仓库根目录执行，替换为本机实际路径和已审核的工程目录：
+将 `MAITIAN_HOME` 指向已有麦田目录，复用已登录的专用 Chrome。核实目标账号稳定 ID、单平台 channels 工程、完整正文及去重记录。部署时先在自己的麦田版本和账号上核验一条。入口依赖麦田的 direct 驱动、chrome-shim 与视频号适配器。
 
 ```sh
-export MAITIAN_HOME='/实际路径/maitian'
-PROJECT="$PWD/output/maitian-prep/实际工程目录"
-.venv/bin/python scripts/maitian_prepare.py --workbench-check "$PROJECT"
+python3 scripts/maitian_prepare.py --workbench-check PROJECT
+python3 scripts/maitian_channels_upload.py upload --batch BATCH --post ID --gate GATE.json
 ```
 
-预检只验证工程、direct 和登录链路，**不上传**。预检通过且人工核对第 1 步后，才执行：
+GATE 字段见队列文档。入口检查原空白发表页，在选择文件前持久化 `upload_effect_unknown`，再调用适配器 fill。完整核验视频预览、正文、标题、话题和未定时状态后才记 `compose_ready`。独立标签页留给用户发表；不自动保存草稿、提交、定时或发布。不调用 `hub run/plan/submit/daemon`。
+
+结果不明时暂停全队列，只在原页回读，不重传、不换账号：
 
 ```sh
-node "$MAITIAN_HOME/src/hub.mjs" run "$PROJECT" --only channels
+python3 scripts/maitian_channels_upload.py verify --batch BATCH --post ID
 ```
 
-`run` 每次接收一个工程。批量时由获授权的操作者按清单逐条调用，每条先核验结果再推进，**不要用无人值守的循环，也不要并行开多个任务**。必须带 `--only channels`；不要去掉平台限制，不用 `--force`，也不调用 `plan`、`submit` 或 `daemon`。麦田其他平台可能有自动提交逻辑，不能把本例泛化到其他渠道。抖音须另行验收，不能照抄换平台名。
-
-## 3. 逐条验收，停在人审
-
-- 在视频号后台核对视频预览、逐字正文、话题和未发布状态，记录账号、工程和视频哈希。本地状态可用 `node "$MAITIAN_HOME/src/hub.mjs" status <工程ID>` 辅助核对；工程 ID 取自该工程的 `publish.json`。
-- `filled` / `awaiting_user` 只表示待人工核对，**不是持久草稿回执**。只有从草稿箱重新打开并核对成功，才记录为已保存草稿。无可靠的未发布交接路径则停用自动上传，改人工。
-- 验证码、风控、账号不符、掉线、上传失败或结果不明时，立即停止当前平台及后续条目，保留现场、核对状态再决定下一步。原生 `run` 对开跑时未登录的情况存在等待补跑逻辑；发现掉线不要放它在后台等待，不要用重新登录触发未经核对的续传。
-- 由用户审核并点击正式发布。此流程不定时、不代发、不自动开下一批。
+发表页关闭后不保证恢复。历史草稿回执继续用于去重，不能当作新发表页的成功证据。

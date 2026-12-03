@@ -1,5 +1,7 @@
 # MediaForge V1.0：复制给你的 Agent，按步骤复用
 
+新版本请先读 [生产与上传调度 Skill](../skills/mediaforge-pipeline/SKILL.md)。制作只入素材池与待办；明确授权「全部上传」才处理队列，每批最多 5 条，用户确认当前批后继续。新入口为 `scripts/mediaforge_queue.py` 和 `scripts/maitian_channels_upload.py`，只填充及核对官方发表页，不自动保存草稿或发表。旧流程和草稿回执仅供历史兼容，不执行下文旧的 `hub run` 或 `mediaforge_pipeline.py begin`。
+
 先完成 **步骤 1–2 的离线演练**，不需要 API Key、X 登录或麦田。只有用户明确要求跑一批真实业务时，才继续步骤 3–6。Agent 应自己执行能执行的步骤；遇到需要人来做的授权，只说明当前动作和原因，不要求用户逐步指挥。
 
 ## 第 0 步：复制给 Agent

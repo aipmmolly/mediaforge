@@ -118,7 +118,7 @@ def workbench_check(project_arg):
     prev = load(local(project / "receipt.json"))
     identity = prev["identity"]
     video = local(project / "成片.mp4")
-    body = local(project / "原文.txt").read_text(encoding="utf-8")
+    body = local(project / ("摘要.txt" if identity.get("body_kind") == "approved_summary" else "原文.txt")).read_text(encoding="utf-8")
     if (prev["status"] != "local_ready" or sha(video) != identity["video_sha256"]
             or hashlib.sha256(body.encode()).hexdigest() != identity["body_sha256"]
             or not exact_project(load(local(project / "publish.json")), identity["title"], body,
@@ -135,7 +135,7 @@ def workbench_check(project_arg):
     result = json.loads(r.stdout.strip().splitlines()[-1])
     print(json.dumps({**result, "platform": "channels", "project": str(project.relative_to(ROOT)),
                       "video": str(video), "title": identity["title"], "body": body,
-                      "tags": identity["tags"], "upload_mode": "manual_file_selection",
+                      "tags": identity["tags"], "upload_mode": "preflight_only",
                       "max_batch": MAX_BATCH, "stop_platform_on": STOP_PLATFORM_ON,
                       "automatic_retry": False}, ensure_ascii=False))
     return 0 if result["logged_in"] else 1
@@ -216,6 +216,20 @@ def prepare(a):
     if (not 3 <= len(a.tags) <= 5 or len({x.casefold() for x in a.tags}) != len(a.tags)
             or not all(re.fullmatch(r"[^\W_]{1,24}", x) for x in a.tags)):
         raise ValueError("需要 3–5 个互异且无空格的中英文或数字话题")
+    original_body = body
+    if a.approved_summary:
+        if a.platform != "channels":
+            raise ValueError("摘要例外仅用于用户明确批准的视频号单条备稿")
+        summary = local(a.approved_summary)
+        if not summary.is_relative_to(ROOT / "logs"):
+            raise ValueError("摘要与授权证据须保存在 logs")
+        summary_data = load(summary)
+        if (summary_data.get("post_id") != pid or not summary_data.get("authorization_note")
+                or not summary_data["text"].startswith("原帖摘要：")
+                or not 8 <= len(summary_data["text"]) <= 1000
+                or any(c in summary_data["text"] for c in ("\n", "\r"))):
+            raise ValueError("摘要授权记录或格式不符")
+        body = summary_data["text"]
     config = load(MAITIAN / "config.json")
     root = Path(config["rootPath"]).expanduser().resolve()
     out = OUT.resolve()
@@ -229,6 +243,10 @@ def prepare(a):
     project = out / (pid + "-" + qa["video_sha256"][:20] + ("-" + a.platform if a.platform else ""))
     identity = dict(post_id=pid, video_sha256=qa["video_sha256"], url=url, title=a.title, tags=a.tags,
                     body_sha256=hashlib.sha256(body.encode()).hexdigest())
+    if a.approved_summary:
+        identity.update(body_kind="approved_summary", original_body_sha256=hashlib.sha256(original_body.encode()).hexdigest(),
+                        summary_evidence=str(summary.relative_to(ROOT)))
+        project = project.with_name(project.name + "-summary-" + identity["body_sha256"][:12])
     receipt = project / "receipt.json"
     if project.exists():
         if project.is_symlink() or not receipt.is_file():
@@ -244,7 +262,9 @@ def prepare(a):
     shutil.copyfile(video, project / "成片.mp4")
     if sha(project / "成片.mp4") != qa["video_sha256"]:
         raise ValueError("复制期间视频发生变化")
-    (project / "原文.txt").write_text(body, encoding="utf-8")
+    (project / "原文.txt").write_text(original_body, encoding="utf-8")
+    if a.approved_summary:
+        (project / "摘要.txt").write_text(body, encoding="utf-8")
     tags = " ".join("#" + x for x in a.tags)
     md = project / "发布素材.md"
     sections = {"douyin": ("抖音", "标题", "正文"), "channels": ("视频号", "短标题", "描述")}
@@ -323,15 +343,16 @@ def main():
     p.add_argument("--archive", help="工作区内已留存的 TwitterAPI 帖子数组")
     p.add_argument("--title", help="必须逐字摘自可见原文")
     p.add_argument("--tags", nargs="+", help="3–5 个相关话题，不需 #")
+    p.add_argument("--approved-summary", help="限用户明确批准的单条视频号摘要，提供本地 JSON 授权证据")
     a = p.parse_args()
     if a.workbench_check:
-        if any((a.video_dir, a.batch, a.platform, a.archive, a.title, a.tags)):
+        if any((a.video_dir, a.batch, a.platform, a.archive, a.title, a.tags, a.approved_summary)):
             p.error("--workbench-check 必须单独使用")
         return workbench_check(a.workbench_check)
     if not a.archive:
         p.error("备稿模式需要 --archive")
     if a.batch:
-        if a.video_dir or a.title or a.tags or not a.platform:
+        if a.video_dir or a.title or a.tags or a.approved_summary or not a.platform:
             p.error("--batch 仅与 --archive、--platform 一起使用")
         manifest = local(a.batch)
         if not manifest.is_relative_to(ROOT / "logs"):
